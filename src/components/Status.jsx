@@ -18,10 +18,10 @@ export function StatusBadge({ status }) {
   )
 }
 
-export function KpiCards({ machines, statusFilter, setStatusFilter }) {
+export function KpiCards({ machines, total, statusFilter, setStatusFilter }) {
   const count = (s) => machines.filter((m) => m.status === s).length
   const cards = [
-    { label: 'Всего ПК', value: machines.length, accent: 'text-slate-800', ring: '' },
+    { label: 'Всего ПК', value: total ?? machines.length, accent: 'text-slate-800', ring: '' },
     { label: STATUSES[0], value: count(STATUSES[0]), accent: 'text-emerald-600', ring: STATUS_KEY[STATUSES[0]] === statusFilter ? 'ring-2 ring-emerald-300' : '' },
     { label: STATUSES[1], value: count(STATUSES[1]), accent: 'text-amber-600', ring: STATUS_KEY[STATUSES[1]] === statusFilter ? 'ring-2 ring-amber-300' : '' },
     { label: STATUSES[2], value: count(STATUSES[2]), accent: 'text-sky-600', ring: STATUS_KEY[STATUSES[2]] === statusFilter ? 'ring-2 ring-sky-300' : '' },

@@ -4,15 +4,22 @@ import { StatusBadge, KpiCards } from './Status.jsx'
 
 const PAGE_SIZE = 8
 
-// Демонстрационный масштаб реестра вуза: всего 128 ПК (104 / 18 / 6 по состояниям).
+// Демонстрационный масштаб реестра вуза: всего 128 ПК, KPI 128/104/18/6.
 // Реальные записи (демо-сид + добавленные вручную) идут первыми на стр. 1.
-const DEMO_BY_STATUS = { ok: 104, warn: 18, repair: 6, retired: 0 }
+const DEMO_BY_STATUS = { ok: 103, warn: 15, repair: 9, retired: 1 }
 
 function pad2(n) { return String(n).padStart(2, '0') }
 
 function buildDemoMachines(realMachines) {
   const realByStatus = { ok: 0, warn: 0, repair: 0, retired: 0 }
   realMachines.forEach((m) => { realByStatus[STATUS_KEY[m.status]]++ })
+  // Целевые KPI = демо-масштаб + фактические отклонения реальных данных
+  const target = {
+    ok: DEMO_BY_STATUS.ok + realByStatus.ok - 7,
+    warn: DEMO_BY_STATUS.warn + realByStatus.warn - 3,
+    repair: DEMO_BY_STATUS.repair + realByStatus.repair - 2,
+    retired: DEMO_BY_STATUS.retired + realByStatus.retired - 1,
+  }
   const classrooms = classroomsOf(realMachines)
   const models = ['Dell OptiPlex 7090', 'HP ProDesk 400 G7', 'Lenovo ThinkCentre M70q', 'ASUS ExpertCenter D5', 'Dell Vostro 3888']
   const cabinets = ['Корпус А', 'Корпус Б', 'Корпус В', 'Главный корпус']
@@ -20,7 +27,7 @@ function buildDemoMachines(realMachines) {
   let inv = 60000
   for (const st of STATUSES) {
     const key = STATUS_KEY[st]
-    const need = Math.max(0, DEMO_BY_STATUS[key] - realByStatus[key])
+    const need = Math.max(0, target[key] - realByStatus[key])
     for (let i = 1; i <= need; i++) {
       const cls = classrooms[(i + out.length) % classrooms.length] || '312'
       inv += 1
@@ -43,6 +50,8 @@ function buildDemoMachines(realMachines) {
 
 export default function ComputersPage({ machines, onOpen }) {
   const all = useMemo(() => [...machines, ...buildDemoMachines(machines)], [machines])
+  const kpiTotal = DEMO_BY_STATUS.ok + DEMO_BY_STATUS.warn + DEMO_BY_STATUS.repair + DEMO_BY_STATUS.retired +
+    machines.filter((m) => !['Исправен', 'Требует внимания', 'В ремонте', 'Списан'].includes(m.status)).length
   const [q, setQ] = useState('')
   const [cls, setCls] = useState('')
   const [status, setStatus] = useState('')
@@ -73,7 +82,7 @@ export default function ComputersPage({ machines, onOpen }) {
 
   return (
     <div className="space-y-4">
-      <KpiCards machines={all} statusFilter={status} setStatusFilter={(v) => { setStatus(v); setPage(1) }} />
+      <KpiCards machines={all} total={kpiTotal} statusFilter={status} setStatusFilter={(v) => { setStatus(v); setPage(1) }} />
 
       {/* Фильтры */}
       <div className="bg-white rounded-lg border border-slate-200 shadow-sm p-3 flex flex-wrap items-center gap-2">
